@@ -22,6 +22,10 @@ An interactive, **100% self-contained** HTML5 & Three.js educational atlas demon
 | :---: | :---: |
 | ![Ptolemy vs Copernicus 3D](./assets/ptolemy-copernicus-3d.png) | ![Kepler 3D](./assets/kepler-3d.png) |
 
+| Armillary Sphere (3D Instrument) | Planispheric Astrolabe (3D Instrument) |
+| :---: | :---: |
+| ![Armillary Sphere 3D](./assets/armillary-3d.png) | ![Planispheric Astrolabe 3D](./assets/astrolabe-3d.png) |
+
 ---
 
 ## Six Interactive 2D / 3D Simulators
@@ -68,7 +72,9 @@ The atlas includes a filterable registry of 14 major conclusions:
 
 ---
 
-## Pre-Telescopic Instruments Covered
+## Six Interactive 2D / 3D Pre-Telescopic Instruments
+
+All 6 instruments in the Instruments section feature live physics/geometry sliders, presets, Play/Pause animation, and switchable 2D Canvas + 3D Three.js models (powered by a single shared WebGL context so all 12 3D scenes stay active with zero context loss):
 
 - **Gnomon & Scaphe** (~15′–30′) — solstices, obliquity (23.5°), latitude, and Earth's circumference.
 - **Dioptra & Jacob's Staff** (~10′–20′) — angular diameters of Sun & Moon (~0.5°), star separations.
