@@ -905,6 +905,32 @@ footer {
   color: var(--cyan);
 }
 
+/* 3rd-person space-view PiP inset inside Gnomon & Scaphe 3D */
+.space-inset {
+  pointer-events: auto;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 0;
+  display: flex;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+.space-inset canvas {
+  width: 210px !important;
+  height: 132px !important;
+  min-height: 0 !important;
+  border-radius: 6px;
+  background: #040710;
+  display: block;
+}
+@media (max-width: 720px) {
+  .space-inset canvas {
+    width: 158px !important;
+    height: 100px !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -3360,32 +3386,32 @@ window.AstroUI = (function() {
       <div>
         <div class="widget-num">Instrument 01 · Antiquity · Precision ~15′–30′</div>
         <h3>Gnomon &amp; Scaphe</h3>
-        <p class="widget-subtitle">A vertical rod and hemispherical bowl with a pointer: noon shadows revealed local latitude, obliquity of the ecliptic (23.44°), solstices, and solar time.</p>
+        <p class="widget-subtitle">A vertical rod on a flat slab and a hemispherical bowl (scaphe) — an inverted mirror of the celestial dome where the shadow arc from the bowl floor linearly equals zenith distance z = 90° − h.</p>
       </div>
       <div class="widget-badges">
-        <span class="badge badge-confirmed">Shadow · tan h = H / L</span>
+        <span class="badge badge-confirmed">Gnomon: L = H/tan h · Scaphe: s = R·z</span>
       </div>
     </div>
     <div class="widget-grid">
       <div class="canvas-box">
         <canvas id="cv-inst-gnomon"></canvas>
         <div class="canvas-caption">
-          <span>Left: side profile of shadow &amp; solar altitude h · Right: top-down dial plate with diurnal shadow hyperbola</span>
-          <span>Noon shadow always points due North (N)</span>
+          <span>Left: flat gnomon (non-linear shadow) · Top-right: scaphe bowl cutaway (linear arc z) · Bottom-right: 3rd-person space view</span>
+          <span>Inside the scaphe, solar angle is read directly without trigonometry</span>
         </div>
       </div>
       <div class="controls-panel">
         <div class="ctrl-group">
-          <div class="ctrl-label"><span>Observer Latitude (φ)</span><span class="ctrl-val" id="ig-lat-val">31.2° N</span></div>
-          <input type="range" id="ig-lat" min="5" max="64" step="0.5" value="31.2">
+          <div class="ctrl-label"><span>Observer Latitude (φ)</span><span class="ctrl-val" id="ig-lat-val">38.0° N</span></div>
+          <input type="range" id="ig-lat" min="5" max="64" step="0.5" value="38">
         </div>
         <div class="ctrl-group">
-          <div class="ctrl-label"><span>Solar Declination (Season, δ)</span><span class="ctrl-val" id="ig-dec-val">+23.4° (Summer)</span></div>
-          <input type="range" id="ig-dec" min="-23.44" max="23.44" step="0.2" value="23.44">
+          <div class="ctrl-label"><span>Solar Declination (Season, δ)</span><span class="ctrl-val" id="ig-dec-val">0.0° (Equinox)</span></div>
+          <input type="range" id="ig-dec" min="-23.44" max="23.44" step="0.2" value="0">
         </div>
         <div class="ctrl-group">
-          <div class="ctrl-label"><span>Solar Time (Hour Angle)</span><span class="ctrl-val" id="ig-hour-val">12:00 (Noon)</span></div>
-          <input type="range" id="ig-hour" min="-5.5" max="5.5" step="0.05" value="0">
+          <div class="ctrl-label"><span>Solar Time (Hour Angle)</span><span class="ctrl-val" id="ig-hour-val">10:30</span></div>
+          <input type="range" id="ig-hour" min="-5.5" max="5.5" step="0.05" value="-1.5">
         </div>
         <div class="ctrl-group">
           <div class="ctrl-label"><span>Gnomon Height (H)</span><span class="ctrl-val" id="ig-h-val">2.0 m</span></div>
@@ -3393,15 +3419,18 @@ window.AstroUI = (function() {
         </div>
         <div class="btn-row">
           <button class="btn btn-primary" id="ig-play">▶ Diurnal Motion</button>
-          <button class="btn active" id="ig-pre-sum">Summer Solstice</button>
-          <button class="btn" id="ig-pre-eq">Equinox</button>
+          <button class="btn" id="ig-pre-sum">Summer Solstice</button>
+          <button class="btn active" id="ig-pre-eq">Equinox</button>
           <button class="btn" id="ig-pre-win">Winter Solstice</button>
         </div>
         <div class="readout-grid">
-          <div class="readout"><div class="rk">Solar Altitude (h)</div><div class="rv" id="ig-alt" style="color:var(--gold-bright)">82.2°</div><div class="rs" id="ig-zen">Zenith dist.: 7.8°</div></div>
-          <div class="readout"><div class="rk">Shadow Length (L = H / tan h)</div><div class="rv" id="ig-len" style="color:var(--cyan)">0.27 m</div><div class="rs" id="ig-az">Shadow azimuth: 0° (N)</div></div>
-          <div class="readout"><div class="rk">Noon Altitude</div><div class="rv" id="ig-noon">82.2°</div><div class="rs">90° − |φ − δ|</div></div>
-          <div class="readout"><div class="rk">Ratio L / H</div><div class="rv" id="ig-ratio">0.14</div><div class="rs">cot(h) on the meridian line</div></div>
+          <div class="readout"><div class="rk">Solar Altitude (h)</div><div class="rv" id="ig-alt" style="color:var(--gold-bright)">47.0°</div><div class="rs" id="ig-zen">Zenith dist.: 43.0°</div></div>
+          <div class="readout"><div class="rk">Flat Shadow (L = H / tan h)</div><div class="rv" id="ig-len" style="color:var(--cyan)">1.87 m</div><div class="rs" id="ig-az">Shadow az.: 329°</div></div>
+          <div class="readout"><div class="rk">Scaphe Arc (z = 90° − h)</div><div class="rv" id="ig-scaphe-z" style="color:var(--amber)">43.0°</div><div class="rs">Linear along inner wall (s = R·z)</div></div>
+          <div class="readout"><div class="rk">Noon Altitude</div><div class="rv" id="ig-noon">52.0°</div><div class="rs" id="ig-ratio">L/H = 0.93 · 90° − |φ − δ|</div></div>
+        </div>
+        <div style="font-size:0.81rem; color:var(--text-muted); line-height:1.45; background:rgba(251,191,36,0.08); border:1px solid rgba(251,191,36,0.28); border-radius:9px; padding:9px 11px;">
+          <strong style="color:var(--amber)">Why use a hemispherical bowl (scaphe)?</strong> On a flat slab, shadow length grows non-linearly (<span class="formula">L = H/tan h</span>) and shoots to infinity near sunset. In a scaphe, the pointer tip sits strictly at the hemisphere center: the bowl acts as an <strong>inverted mirror of the sky</strong> — the arc from the floor to the shadow spot directly equals <span class="formula">z = 90° − h</span>, so altitude and time are read off the inner scale with zero trigonometry.
         </div>
       </div>
     </div>
@@ -3691,6 +3720,122 @@ window.AstroUI = (function() {
     return { alt, altDeg: alt * RAD, az, azDeg: ((az * RAD) % 360 + 360) % 360 };
   }
 
+  // Shared 3rd-person cosmic view inset (used in both 2D canvas and 3D overlay!)
+  window.AstroDrawGnomonSpaceInset = function(ctx, x, y, w, h, lat, dec, hr, altDeg, isEn) {
+    ctx.save();
+    // Rounded translucent card background
+    ctx.fillStyle = 'rgba(6, 10, 22, 0.90)';
+    ctx.strokeStyle = 'rgba(229, 184, 105, 0.48)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, 8);
+    else ctx.rect(x, y, w, h);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#f5d38e';
+    ctx.font = '600 10px -apple-system, sans-serif';
+    ctx.fillText('Space view (φ, δ, solar time)', x + 8, y + 14);
+
+    const cy = y + h * 0.57;
+    const sunX = x + 22;
+    const ex = x + w * 0.65;
+    const er = Math.min(w * 0.21, h * 0.31);
+
+    // Parallel sunlight rays from Sun (left) to Earth (right)
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+    ctx.lineWidth = 1.1;
+    [-er * 0.65, 0, er * 0.65].forEach(dy => {
+      ctx.beginPath();
+      ctx.moveTo(sunX + 12, cy + dy);
+      ctx.lineTo(ex - er - 4, cy + dy);
+      ctx.stroke();
+    });
+
+    // Sun glow on left
+    const sg = ctx.createRadialGradient(sunX, cy, 1, sunX, cy, 15);
+    sg.addColorStop(0, '#fff7cc'); sg.addColorStop(0.45, '#fbbf24'); sg.addColorStop(1, 'rgba(251,191,36,0)');
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.arc(sunX, cy, 15, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fde68a'; ctx.font = '600 9px sans-serif';
+    ctx.fillText('Sun', sunX - 14, cy + 22);
+
+    // Earth day (left) & night (right) hemispheres
+    ctx.save();
+    ctx.beginPath(); ctx.arc(ex, cy, er, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = '#1e4b8f';
+    ctx.fillRect(ex - er, cy - er, er, er * 2);
+    ctx.fillStyle = '#0b152c';
+    ctx.fillRect(ex, cy - er, er, er * 2);
+    // Terminator line
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(ex, cy - er); ctx.lineTo(ex, cy + er); ctx.stroke();
+    ctx.restore();
+
+    // Earth rim
+    ctx.strokeStyle = 'rgba(147, 197, 253, 0.55)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(ex, cy, er, 0, Math.PI * 2); ctx.stroke();
+
+    // North pole axis tilted toward Sun (left) by solar declination dec
+    const tilt = -dec * DEG; // +dec => North pole leans left (-X) toward Sun
+    const nx = Math.sin(tilt), ny = -Math.cos(tilt); // unit North pole vector
+    const eqx = Math.cos(tilt), eqy = Math.sin(tilt); // unit Equator vector (+right)
+
+    // Polar axis line N-S
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(ex - nx * (er + 8), cy - ny * (er + 8));
+    ctx.lineTo(ex + nx * (er + 9), cy + ny * (er + 9));
+    ctx.stroke();
+    ctx.fillStyle = '#7dd3fc'; ctx.font = '700 9px monospace';
+    ctx.fillText('N', ex + nx * (er + 12) - 3, cy + ny * (er + 12) + 3);
+
+    // Equator chord
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)'; ctx.lineWidth = 1; ctx.setLineDash([3, 2]);
+    ctx.beginPath();
+    ctx.moveTo(ex - eqx * er, cy - eqy * er);
+    ctx.lineTo(ex + eqx * er, cy + eqy * er);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Observer's latitude parallel phi
+    const phi = lat * DEG;
+    const pCx = ex + nx * er * Math.sin(phi);
+    const pCy = cy + ny * er * Math.sin(phi);
+    const pR = er * Math.cos(phi);
+    ctx.strokeStyle = 'rgba(245, 211, 142, 0.72)'; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(pCx - eqx * pR, pCy - eqy * pR);
+    ctx.lineTo(pCx + eqx * pR, pCy + eqy * pR);
+    ctx.stroke();
+
+    // Observer position along parallel phi by solar hour angle H (0 = noon facing Sun on -eq)
+    const H = hr * 15 * DEG;
+    const cosH = Math.cos(H); // +1 at noon (left side facing Sun), 0 at 6h/18h (terminator)
+    const ox = pCx - eqx * pR * cosH;
+    const oy = pCy - eqy * pR * cosH;
+
+    // Local zenith arrow pointing radially outward from Earth center through observer
+    const vx = ox - ex, vy = oy - cy;
+    const vLen = Math.max(1e-4, Math.hypot(vx, vy));
+    const ux = vx / vLen, uy = vy / vLen;
+    const zx = ox + ux * 15, zy = oy + uy * 15;
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(zx, zy); ctx.stroke();
+
+    // Observer glowing dot
+    ctx.fillStyle = altDeg > 0 ? '#fbbf24' : '#94a3b8';
+    ctx.beginPath(); ctx.arc(ox, oy, 3.6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#060a14'; ctx.lineWidth = 1; ctx.stroke();
+
+    // Bottom info strip: delta & zenith angle
+    ctx.fillStyle = '#94a3b8'; ctx.font = '500 9.5px monospace';
+    const dClean = Math.abs(dec) < 0.05 ? 0 : dec; const decStr = 'δ=' + (dClean > 0 ? '+' : '') + dClean.toFixed(1) + '°';
+    const zStr = altDeg > 0 ? ('z=' + (90 - altDeg).toFixed(0) + '°') : ('night');
+    ctx.fillText(decStr + '  φ=' + lat.toFixed(0) + '°  ' + zStr, x + 8, y + h - 6);
+    ctx.restore();
+  };
+
   // -------------------- 1. GNOMON & SCAPHE --------------------
   (function() {
     const cv = document.getElementById('cv-inst-gnomon');
@@ -3707,6 +3852,7 @@ window.AstroUI = (function() {
     const eZen = document.getElementById('ig-zen');
     const eLen = document.getElementById('ig-len');
     const eAz  = document.getElementById('ig-az');
+    const eScZ = document.getElementById('ig-scaphe-z');
     const eNoon = document.getElementById('ig-noon');
     const eRatio = document.getElementById('ig-ratio');
     const bPlay = document.getElementById('ig-play');
@@ -3721,7 +3867,7 @@ window.AstroUI = (function() {
     function draw() {
       const { ctx, w, h } = AstroUI.setupCanvas(cv);
       const lat = parseFloat(sLat.value);
-      const dec = parseFloat(sDec.value);
+      const decRaw = parseFloat(sDec.value); const dec = Math.abs(decRaw) < 0.05 ? 0 : decRaw;
       const hr = parseFloat(sHr.value);
       const H = parseFloat(sH.value);
       const sp = solarPos(lat, dec, hr);
@@ -3736,49 +3882,48 @@ window.AstroUI = (function() {
       vH.textContent = H.toFixed(1) + ' ' + T.mUnit;
 
       const altDeg = sp.altDeg;
+      const zDeg = 90 - altDeg;
       eNoon.textContent = noonAlt.toFixed(1) + '°';
       if (altDeg > 0.5) {
         const L = H / Math.tan(sp.alt);
         const shAz = (sp.azDeg + 180) % 360;
         eAlt.textContent = altDeg.toFixed(1) + '°';
-        eZen.textContent = T.zenDist + (90 - altDeg).toFixed(1) + '°';
+        eZen.textContent = T.zenDist + zDeg.toFixed(1) + '°';
         eLen.textContent = (L < 50 ? L.toFixed(2) : '>50') + ' ' + T.mUnit;
         eAz.textContent = T.shAz + Math.round(shAz) + '°';
-        eRatio.textContent = (L / H).toFixed(2);
+        if (eScZ) eScZ.textContent = zDeg.toFixed(1) + '°';
+        eRatio.textContent = 'L/H = ' + (L / H).toFixed(2) + ' · 90° − |φ − δ|';
       } else {
         eAlt.textContent = altDeg.toFixed(1) + '°';
         eZen.textContent = T.belowHor;
         eLen.textContent = '∞';
         eAz.textContent = '—';
+        if (eScZ) eScZ.textContent = '—';
         eRatio.textContent = '—';
       }
 
-      // Background
       AstroUI.drawStarfield(ctx, w, h, 301, 45);
-      const splitX = w * 0.54;
+      const splitX = w * 0.49;
       ctx.strokeStyle = 'rgba(229,184,105,0.22)';
       ctx.setLineDash([4, 4]);
       ctx.beginPath(); ctx.moveTo(splitX, 14); ctx.lineTo(splitX, h - 14); ctx.stroke();
       ctx.setLineDash([]);
 
-      // --- LEFT: SIDE CROSS-SECTION ---
-      ctx.fillStyle = 'rgba(229,184,105,0.85)';
-      ctx.font = '600 12px -apple-system, sans-serif';
-      ctx.fillText(T.sideProfile, 14, 22);
+      // ==================== LEFT: FLAT GNOMON PROFILE ====================
+      ctx.fillStyle = 'rgba(229,184,105,0.92)';
+      ctx.font = '600 11.5px -apple-system, sans-serif';
+      ctx.fillText('Flat Gnomon: L = H / tan h (non-linear)', 12, 22);
 
-      const groundY = h - 54;
-      const baseX = splitX * 0.34;
-      // Stone plinth
+      const groundY = h - 46;
+      const baseX = splitX * 0.36;
       ctx.fillStyle = '#242c3e';
-      ctx.fillRect(16, groundY, splitX - 32, 20);
+      ctx.fillRect(14, groundY, splitX - 28, 18);
       ctx.strokeStyle = 'rgba(229,184,105,0.45)';
       ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(16, groundY); ctx.lineTo(splitX - 16, groundY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(14, groundY); ctx.lineTo(splitX - 14, groundY); ctx.stroke();
 
-      const gnomonPx = 42 + H * 30;
+      const gnomonPx = 40 + H * 28;
       const topY = groundY - gnomonPx;
-
-      // Brass gnomon rod
       const gradG = ctx.createLinearGradient(baseX - 4, topY, baseX + 4, groundY);
       gradG.addColorStop(0, '#f5d38e'); gradG.addColorStop(1, '#a97728');
       ctx.fillStyle = gradG;
@@ -3786,102 +3931,151 @@ window.AstroUI = (function() {
 
       if (altDeg > 0.5) {
         const L = H / Math.tan(sp.alt);
-        const shadowPx = Math.min(splitX - baseX - 24, gnomonPx / Math.tan(sp.alt));
+        const shadowPx = Math.min(splitX - baseX - 20, gnomonPx / Math.tan(sp.alt));
         const tipX = baseX + shadowPx;
 
-        // Shadow on ground
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4;
         ctx.beginPath(); ctx.moveTo(baseX, groundY); ctx.lineTo(tipX, groundY); ctx.stroke();
 
-        // Sun ray
-        const sunDist = 145;
-        const sunX = baseX - Math.cos(sp.alt) * sunDist;
-        const sunY = topY - Math.sin(sp.alt) * sunDist;
-        ctx.strokeStyle = 'rgba(251,191,36,0.75)';
-        ctx.lineWidth = 1.8;
-        ctx.setLineDash([6, 4]);
-        ctx.beginPath(); ctx.moveTo(sunX, Math.max(28, sunY)); ctx.lineTo(tipX, groundY); ctx.stroke();
+        const sunDist = 135;
+        const sunX = Math.max(26, baseX - Math.cos(sp.alt) * sunDist);
+        const sunY = Math.max(42, topY - Math.sin(sp.alt) * sunDist);
+        ctx.strokeStyle = 'rgba(251,191,36,0.75)'; ctx.lineWidth = 1.8; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(sunX, sunY); ctx.lineTo(tipX, groundY); ctx.stroke();
         ctx.setLineDash([]);
 
-        // Sun disc
-        const sx = Math.max(26, sunX), sy = Math.max(38, sunY);
-        const sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, 18);
+        const sg = ctx.createRadialGradient(sunX, sunY, 2, sunX, sunY, 16);
         sg.addColorStop(0, '#fff7cc'); sg.addColorStop(0.5, '#fbbf24'); sg.addColorStop(1, 'rgba(251,191,36,0)');
-        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sunX, sunY, 16, 0, Math.PI * 2); ctx.fill();
 
-        // Angle arc at tip
-        const arcR = Math.min(34, shadowPx * 0.45);
+        const arcR = Math.min(30, Math.max(12, shadowPx * 0.42));
         ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.arc(tipX, groundY, arcR, Math.PI, Math.PI + sp.alt); ctx.stroke();
-        ctx.fillStyle = '#fde68a'; ctx.font = '600 11px monospace';
-        ctx.fillText('h = ' + altDeg.toFixed(1) + '°', tipX - arcR - 56, groundY - 8);
+        ctx.fillStyle = '#fde68a'; ctx.font = '600 10.5px monospace';
+        ctx.fillText('h=' + altDeg.toFixed(1) + '°', Math.max(baseX + 8, tipX - arcR - 46), groundY - 9);
 
-        // Labels
         ctx.fillStyle = '#f5d38e';
-        ctx.fillText('H=' + H.toFixed(1) + T.mUnit, baseX - 54, topY + gnomonPx * 0.5);
+        ctx.fillText('H=' + H.toFixed(1) + T.mUnit, baseX - 50, topY + gnomonPx * 0.52);
         ctx.fillStyle = '#38bdf8';
-        ctx.fillText('L=' + L.toFixed(2) + T.mUnit, baseX + shadowPx * 0.5 - 24, groundY + 15);
+        ctx.fillText('L=' + L.toFixed(2) + T.mUnit, baseX + shadowPx * 0.5 - 24, groundY + 14);
+      } else {
+        ctx.fillStyle = '#94a3b8'; ctx.font = '600 12px sans-serif';
+        ctx.fillText('Sun below horizon', 26, groundY - 40);
       }
 
-      // --- RIGHT: TOP-DOWN DIAL PLATE & SHADOW HYPERBOLA ---
-      ctx.fillStyle = 'rgba(229,184,105,0.85)';
-      ctx.font = '600 12px -apple-system, sans-serif';
-      ctx.fillText(T.topPlate, splitX + 14, 22);
-
-      const cx = splitX + (w - splitX) * 0.5;
-      const cy = h * 0.58;
-      const plateR = Math.min((w - splitX) * 0.42, h * 0.36);
-
-      ctx.fillStyle = 'rgba(30, 41, 66, 0.85)';
-      ctx.strokeStyle = 'rgba(229,184,105,0.5)';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.arc(cx, cy, plateR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      // Compass lines
-      ctx.strokeStyle = 'rgba(148,163,184,0.28)'; ctx.lineWidth = 1;
+      // Compact top-down dial plate thumbnail in top-right of left column
+      const dCx = splitX - 48, dCy = 74, dR = 34;
+      ctx.fillStyle = 'rgba(24, 34, 58, 0.85)';
+      ctx.strokeStyle = 'rgba(229,184,105,0.42)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(dCx, dCy, dR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(148,163,184,0.25)'; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(dCx, dCy - dR); ctx.lineTo(dCx, dCy + dR); ctx.moveTo(dCx - dR, dCy); ctx.lineTo(dCx + dR, dCy); ctx.stroke();
+      ctx.fillStyle = '#94a3b8'; ctx.font = '600 8.5px monospace'; ctx.fillText('N', dCx - 3, dCy - dR - 3);
+      const scaleTop = dR / (H * 2.6);
+      ctx.strokeStyle = 'rgba(56,189,248,0.65)'; ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.moveTo(cx, cy - plateR); ctx.lineTo(cx, cy + plateR);
-      ctx.moveTo(cx - plateR, cy); ctx.lineTo(cx + plateR, cy);
-      ctx.stroke();
-
-      ctx.fillStyle = '#94a3b8'; ctx.font = '600 11px monospace';
-      ctx.fillText('N', cx - 4, cy - plateR - 6);
-      ctx.fillText('S', cx - 4, cy + plateR + 13);
-      ctx.fillText('E', cx + plateR + 6, cy + 4);
-      ctx.fillText('W', cx - plateR - 16, cy + 4);
-
-      const scaleTop = plateR / (H * 2.8);
-      // Draw diurnal shadow hyperbola for current declination
-      ctx.strokeStyle = 'rgba(56,189,248,0.65)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      let started = false;
-      for (let t = -5.8; t <= 5.8; t += 0.12) {
+      let st = false;
+      for (let t = -5.5; t <= 5.5; t += 0.2) {
         const p = solarPos(lat, dec, t);
-        if (p.altDeg < 6) { started = false; continue; }
-        const L = H / Math.tan(p.alt);
-        const shAz = p.az + Math.PI;
-        const px = cx + Math.sin(shAz) * L * scaleTop;
-        const py = cy - Math.cos(shAz) * L * scaleTop;
-        if (Math.hypot(px - cx, py - cy) > plateR - 2) { started = false; continue; }
-        if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+        if (p.altDeg < 8) { st = false; continue; }
+        const l = H / Math.tan(p.alt), sa = p.az + Math.PI;
+        const px = dCx + Math.sin(sa) * l * scaleTop, py = dCy - Math.cos(sa) * l * scaleTop;
+        if (Math.hypot(px - dCx, py - dCy) > dR - 2) { st = false; continue; }
+        if (!st) { ctx.moveTo(px, py); st = true; } else ctx.lineTo(px, py);
       }
       ctx.stroke();
-
-      // Current shadow vector
       if (altDeg > 3) {
-        const L = H / Math.tan(sp.alt);
-        const shAz = sp.az + Math.PI;
-        const dpx = Math.min(plateR - 3, L * scaleTop);
-        const sx = cx + Math.sin(shAz) * dpx;
-        const sy = cy - Math.cos(shAz) * dpx;
-        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(sx, sy); ctx.stroke();
-        ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(sx, sy, 4.5, 0, Math.PI * 2); ctx.fill();
+        const l = H / Math.tan(sp.alt), sa = sp.az + Math.PI;
+        const dp = Math.min(dR - 2, l * scaleTop);
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(dCx, dCy); ctx.lineTo(dCx + Math.sin(sa) * dp, dCy - Math.cos(sa) * dp); ctx.stroke();
       }
-      // Gnomon center dot
-      ctx.fillStyle = '#f5d38e'; ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
+
+      // ==================== TOP-RIGHT: SCAPHE HEMISPHERICAL BOWL CUTAWAY ====================
+      ctx.fillStyle = 'rgba(229,184,105,0.95)';
+      ctx.font = '600 11.5px -apple-system, sans-serif';
+      ctx.fillText('Scaphe Bowl: inverted sky mirror (s = R·z linear!)', splitX + 12, 22);
+
+      const sCx = splitX + (w - splitX) * 0.50;
+      const sCy = 86; // rim level = exact center of hemisphere!
+      const sR = Math.min((w - splitX) * 0.34, h * 0.31);
+
+      // Stone outer shell of scaphe bowl
+      ctx.fillStyle = '#31394d';
+      ctx.beginPath();
+      ctx.arc(sCx, sCy, sR + 10, 0, Math.PI);
+      ctx.closePath();
+      ctx.fill();
+
+      // Inner dark hemispherical cavity
+      ctx.fillStyle = '#11182b';
+      ctx.strokeStyle = '#d8aa54'; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(sCx, sCy, sR, 0, Math.PI);
+      ctx.stroke(); ctx.fill();
+
+      // Rim level dashed line
+      ctx.strokeStyle = 'rgba(229,184,105,0.38)'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(sCx - sR - 12, sCy); ctx.lineTo(sCx + sR + 12, sCy); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Engraved degree ticks inside bowl every 15° (from 0° at bottom = zenith to 90° at rim)
+      for (let zd = -75; zd <= 75; zd += 15) {
+        const ang = Math.PI * 0.5 - zd * DEG; // PI/2 is bottom (zenith)
+        const r1 = sR - (zd % 30 === 0 ? 8 : 5), r2 = sR;
+        ctx.strokeStyle = zd === 0 ? '#38bdf8' : 'rgba(229,184,105,0.5)';
+        ctx.lineWidth = zd === 0 ? 1.8 : 1;
+        ctx.beginPath();
+        ctx.moveTo(sCx + Math.cos(ang) * r1, sCy + Math.sin(ang) * r1);
+        ctx.lineTo(sCx + Math.cos(ang) * r2, sCy + Math.sin(ang) * r2);
+        ctx.stroke();
+      }
+
+      // Vertical brass needle from bottom (sCx, sCy + sR) strictly to center (sCx, sCy)
+      ctx.strokeStyle = '#f5d38e'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(sCx, sCy + sR); ctx.lineTo(sCx, sCy); ctx.stroke();
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(sCx, sCy, 3.8, 0, Math.PI * 2); ctx.fill();
+
+      if (altDeg > 0.5) {
+        // Sunray enters from upper-left at altitude sp.alt, passes through center (sCx, sCy), hits inner wall at angle sp.alt below +X!
+        const rayInX = sCx - Math.cos(sp.alt) * (sR * 0.95);
+        const rayInY = Math.max(32, sCy - Math.sin(sp.alt) * (sR * 0.95));
+        const hitX = sCx + Math.cos(sp.alt) * sR;
+        const hitY = sCy + Math.sin(sp.alt) * sR;
+
+        // Sunray through needle tip
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.9; ctx.setLineDash([5, 3]);
+        ctx.beginPath(); ctx.moveTo(rayInX, rayInY); ctx.lineTo(hitX, hitY); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Highlighted LINEAR ZENITH ARC along inner wall from bottom (PI/2) to hit (sp.alt)
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.arc(sCx, sCy, sR - 1, sp.alt, Math.PI * 0.5);
+        ctx.stroke();
+
+        // Shadow spot on inner wall
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath(); ctx.arc(hitX, hitY, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#060a14'; ctx.lineWidth = 1.2; ctx.stroke();
+
+        // Label arc z = 90° - h
+        const midAng = (sp.alt + Math.PI * 0.5) * 0.5;
+        const lx = sCx + Math.cos(midAng) * (sR + 22);
+        const ly = sCy + Math.sin(midAng) * (sR + 18);
+        ctx.fillStyle = '#38bdf8'; ctx.font = '700 11px monospace';
+        ctx.fillText('z=' + zDeg.toFixed(1) + '°', lx - 16, ly + 4);
+      }
+
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '500 9.5px sans-serif';
+      ctx.fillText('Tip at center', sCx + 7, sCy - 6);
+      ctx.fillStyle = '#7dd3fc';
+      ctx.fillText('Zenith (0°)', sCx - 24, sCy + sR + 22);
+
+      // ==================== BOTTOM-RIGHT: 3RD-PERSON SPACE VIEW INSET ====================
+      const pipW = Math.min(212, Math.max(176, (w - splitX) - 18));
+      const pipH = 132;
+      window.AstroDrawGnomonSpaceInset(ctx, w - pipW - 8, h - pipH - 8, pipW, pipH, lat, dec, hr, altDeg, true);
     }
 
     function step() {
@@ -3900,7 +4094,7 @@ window.AstroUI = (function() {
       else if (raf) cancelAnimationFrame(raf);
     });
     bSum.addEventListener('click', () => { sDec.value = '23.44'; sHr.value = '0'; setPre(bSum); draw(); });
-    bEq.addEventListener('click', () => { sDec.value = '0'; sHr.value = '0'; setPre(bEq); draw(); });
+    bEq.addEventListener('click', () => { sDec.value = '0'; sHr.value = '-1.5'; setPre(bEq); draw(); });
     bWin.addEventListener('click', () => { sDec.value = '-23.44'; sHr.value = '0'; setPre(bWin); draw(); });
     [sLat, sDec, sHr, sH].forEach(el => el.addEventListener('input', draw));
     AstroUI.onResize(draw);
@@ -4072,7 +4266,7 @@ window.AstroUI = (function() {
       const { ctx, w, h } = AstroUI.setupCanvas(cv);
       const lat = parseFloat(sLat.value);
       const ra = parseFloat(sRa.value);
-      const dec = parseFloat(sDec.value);
+      const decRaw = parseFloat(sDec.value); const dec = Math.abs(decRaw) < 0.05 ? 0 : decRaw;
       const eps = 23.44 * DEG;
       const a = ra * DEG, d = dec * DEG;
       // Equatorial -> Ecliptic
@@ -6108,49 +6302,104 @@ window.AstroUI = (function() {
   }
 
   // ==================== 1. GNOMON & SCAPHE 3D ====================
-  Astro3D.register('w-inst-gnomon', function({ scene, Astro3D }) {
+  Astro3D.register('w-inst-gnomon', function({ scene, glCanvas, Astro3D }) {
     addMuseumLights(scene);
     const { makeLabelSprite, createSunBundle } = Astro3D.helpers;
 
     // Octagonal stone sundial plinth
-    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.5, 0.45, 8), stoneMat(Astro3D));
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.7, 0.45, 8), stoneMat(Astro3D));
     plinth.position.y = -0.225;
     scene.add(plinth);
 
-    // Compass meridian & E-W inlaid brass strips
-    const nsStrip = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.02, 7.6), brassMat(Astro3D));
-    nsStrip.position.y = 0.01;
-    const ewStrip = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.02, 0.06), darkBrassMat(Astro3D));
-    ewStrip.position.y = 0.01;
+    // Compass meridian & E-W inlaid brass strips (centered around gnomon at x = -1.15)
+    const gX = -1.15, gZ = 0.0;
+    const nsStrip = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.02, 6.4), brassMat(Astro3D));
+    nsStrip.position.set(gX, 0.01, gZ);
+    const ewStrip = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.02, 0.06), darkBrassMat(Astro3D));
+    ewStrip.position.set(gX, 0.01, gZ);
     scene.add(nsStrip, ewStrip);
 
     // Vertical brass gnomon (unit height, scaled dynamically)
     const gnomonGroup = new THREE.Group();
+    gnomonGroup.position.set(gX, 0, gZ);
     const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.11, 1, 20), brassMat(Astro3D));
     rod.position.y = 0.5;
     const finial = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), brassMat(Astro3D));
     finial.position.y = 1.02;
-    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.3, 0.12, 20), darkBrassMat(Astro3D));
-    collar.position.y = 0.06;
     gnomonGroup.add(rod, finial);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.3, 0.12, 20), darkBrassMat(Astro3D));
+    collar.position.set(gX, 0.06, gZ);
     scene.add(gnomonGroup, collar);
 
-    // Companion Scaphe (hemispherical carved bowl + needle) beside gnomon
+    // ==================== LARGE CUTAWAY SCAPHE BOWL (INVERTED SKY MIRROR) ====================
+    const scR = 1.42;
+    const scCenter = new THREE.Vector3(1.55, scR + 0.04, 0.45);
     const scaphe = new THREE.Group();
-    scaphe.position.set(2.45, 0.52, 1.35);
-    const bowlOuter = new THREE.Mesh(
-      new THREE.SphereGeometry(0.75, 24, 16, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5),
-      new THREE.MeshStandardMaterial({ map: Astro3D.tex.stone(), color: 0xafa798, roughness: 0.85, side: THREE.DoubleSide })
-    );
-    const bowlRim = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.05, 10, 32), brassMat(Astro3D));
-    bowlRim.rotation.x = Math.PI / 2;
-    const needle = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.035, 0.72, 12), brassMat(Astro3D));
-    needle.position.y = -0.36;
-    scaphe.add(bowlOuter, bowlRim, needle);
+    scaphe.position.copy(scCenter);
     scene.add(scaphe);
 
+    // Procedural engraved interior texture for the hemispherical bowl (altitude circles + meridian + hour lines)
+    const scTexCanvas = document.createElement('canvas');
+    scTexCanvas.width = 512; scTexCanvas.height = 256;
+    const sctx = scTexCanvas.getContext('2d');
+    sctx.fillStyle = '#252b3b';
+    sctx.fillRect(0, 0, 512, 256);
+    // Concentric altitude circles every 15 deg (theta from PI/2 to PI maps to v = 0.5..1.0 on sphere UV)
+    for (let z = 15; z <= 75; z += 15) {
+      const y = (1 - z / 180) * 256; // bottom pole (z=0) is y=256, equator (z=90) is y=128
+      sctx.strokeStyle = z === 45 ? 'rgba(56,189,248,0.75)' : 'rgba(229,184,105,0.48)';
+      sctx.lineWidth = z === 45 ? 2.4 : 1.5;
+      sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(512, y); sctx.stroke();
+    }
+    // Hour / azimuth meridians every 30 deg
+    for (let a = 0; a < 12; a++) {
+      const x = (a / 12) * 512;
+      sctx.strokeStyle = (a % 3 === 0) ? 'rgba(229,184,105,0.55)' : 'rgba(148,163,184,0.28)';
+      sctx.lineWidth = (a % 3 === 0) ? 2.2 : 1.2;
+      sctx.beginPath(); sctx.moveTo(x, 128); sctx.lineTo(x, 256); sctx.stroke();
+    }
+    const scInnerTex = new THREE.CanvasTexture(scTexCanvas);
+
+    // Cutaway stone outer shell & engraved inner cavity (open sector facing camera so interior is crystal clear!)
+    const cutStart = 0.95; // radians
+    const cutLen = Math.PI * 1.58;
+    const bowlInner = new THREE.Mesh(
+      new THREE.SphereGeometry(scR, 36, 20, cutStart, cutLen, Math.PI * 0.5, Math.PI * 0.5),
+      new THREE.MeshStandardMaterial({ map: scInnerTex, roughness: 0.72, metalness: 0.12, side: THREE.BackSide })
+    );
+    const bowlOuter = new THREE.Mesh(
+      new THREE.SphereGeometry(scR + 0.10, 36, 20, cutStart, cutLen, Math.PI * 0.5, Math.PI * 0.5),
+      new THREE.MeshStandardMaterial({ map: Astro3D.tex.stone(), color: 0xb0a798, roughness: 0.88, side: THREE.FrontSide })
+    );
+    const bowlRim = new THREE.Mesh(new THREE.TorusGeometry(scR + 0.05, 0.06, 12, 48, cutLen), brassMat(Astro3D));
+    bowlRim.rotation.x = Math.PI / 2;
+    bowlRim.rotation.z = -cutStart;
+
+    // Vertical brass needle rising strictly from bowl floor (y = -scR) to center of hemisphere (y = 0)
+    const needle = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.045, scR, 14), brassMat(Astro3D));
+    needle.position.y = -scR * 0.5;
+    const needleTip = new THREE.Mesh(new THREE.SphereGeometry(0.065, 14, 10), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+    needleTip.position.set(0, 0, 0);
+
+    // Zenith dot at very bottom of bowl (z = 0°)
+    const zenithDot = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+    zenithDot.position.set(0, -scR + 0.03, 0);
+
+    // Shadow spot on inner wall of scaphe + linear zenith arc from bottom to shadow spot
+    const scShadowDot = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 10), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+    const scArcPts = [];
+    for (let i = 0; i <= 28; i++) scArcPts.push(new THREE.Vector3());
+    const scArcGeo = new THREE.BufferGeometry().setFromPoints(scArcPts);
+    const scArcLine = new THREE.Line(scArcGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8 }));
+
+    scaphe.add(bowlInner, bowlOuter, bowlRim, needle, needleTip, zenithDot, scShadowDot, scArcLine);
+
+    // Second parallel golden sunray passing strictly through scaphe needle tip onto inner wall
+    const scRayLine = makeLine(0xfbbf24, 0.9);
+    scene.add(scRayLine);
+
     // Glowing Sun
-    const sun = createSunBundle(0.45);
+    const sun = createSunBundle(0.42);
     scene.add(sun.group);
 
     // Dynamic shadow bar on plinth + diurnal hyperbola curve
@@ -6178,77 +6427,131 @@ window.AstroUI = (function() {
 
     // Labels
     const lblG = makeLabelSprite(L.gnomon, '#f5d38e');
-    const lblSc = makeLabelSprite(L.scaphe, '#cbd5e1');
-    lblSc.position.set(2.45, 1.15, 1.35);
+    const lblSc = makeLabelSprite('Scaphe (sky mirror, s = R·z)', '#38bdf8');
+    lblSc.position.set(scCenter.x, scCenter.y + 0.65, scCenter.z);
     const lblN = makeLabelSprite(L.north, '#38bdf8');
-    lblN.position.set(0, 0.3, -4.05);
+    lblN.position.set(gX, 0.3, -3.55);
     const lblSun = makeLabelSprite(L.sun, '#fbbf24');
     scene.add(lblG, lblSc, lblN, lblSun);
+
+    // Mount 3rd-person Space View PiP inset in bottom-right of 3D viewport
+    let spaceCtx = null;
+    const wrap = glCanvas ? glCanvas.closest('.stage-3d-wrap') : null;
+    const bottomHud = wrap ? wrap.querySelector('.hud-3d-bottom') : null;
+    if (bottomHud && !bottomHud.querySelector('.space-inset')) {
+      const box = document.createElement('div');
+      box.className = 'space-inset';
+      const c = document.createElement('canvas');
+      c.width = 420; c.height = 264;
+      box.appendChild(c);
+      bottomHud.appendChild(box);
+      spaceCtx = c.getContext('2d');
+      if (spaceCtx) spaceCtx.scale(2, 2);
+    }
 
     const sLat = document.getElementById('ig-lat');
     const sDec = document.getElementById('ig-dec');
     const sHr  = document.getElementById('ig-hour');
     const sH   = document.getElementById('ig-h');
+    let lastPipKey = '';
 
     return {
-      cameraDefaults: { theta: 0.72, phi: 1.04, dist: 10.2, minDist: 4.5, maxDist: 22, target: new THREE.Vector3(0.3, 0.9, 0) },
+      cameraDefaults: { theta: 0.78, phi: 1.02, dist: 11.2, minDist: 4.5, maxDist: 22, target: new THREE.Vector3(-0.1, 0.85, 0.25) },
       hud: { axesLabel: L.raysBtn, hideSpin: true },
       update: function(dt, ctxState) {
-        const lat = parseFloat(sLat ? sLat.value : '31.2');
-        const dec = parseFloat(sDec ? sDec.value : '23.44');
-        const hr  = parseFloat(sHr  ? sHr.value  : '0');
+        const lat = parseFloat(sLat ? sLat.value : '38');
+        const dec = parseFloat(sDec ? sDec.value : '0');
+        const hr  = parseFloat(sHr  ? sHr.value  : '-1.5');
         const H   = parseFloat(sH   ? sH.value   : '2.0');
 
-        const hVis = 0.75 * H; // 0.75..3.0 world units
+        const hVis = 0.75 * H;
         gnomonGroup.scale.set(1, hVis, 1);
-        lblG.position.set(0, hVis + 0.45, 0);
+        lblG.position.set(gX, hVis + 0.45, gZ);
 
         const sp = solarPos(lat, dec, hr);
-        const sunR = 5.2;
-        // Azimuth 0 = North (-Z), +PI/2 = East (+X), PI = South (+Z)
-        const sx = Math.cos(sp.alt) * Math.sin(sp.az) * sunR;
-        const sy = Math.max(0.15, Math.sin(sp.alt) * sunR);
-        const sz = -Math.cos(sp.alt) * Math.cos(sp.az) * sunR;
+        // Unit vector toward Sun (Az 0 = North -Z, +PI/2 = East +X, PI = South +Z)
+        const ux = Math.cos(sp.alt) * Math.sin(sp.az);
+        const uy = Math.sin(sp.alt);
+        const uz = -Math.cos(sp.alt) * Math.cos(sp.az);
+
+        const sunR = 5.5;
+        const sx = gX + ux * sunR;
+        const sy = Math.max(0.25, uy * sunR);
+        const sz = gZ + uz * sunR;
         sun.group.position.set(sx, sy, sz);
-        lblSun.position.set(sx, sy + 0.85, sz);
+        lblSun.position.set(sx, sy + 0.75, sz);
 
         const show = ctxState.showAxes;
         rayLine.visible = show && sp.alt > 0.03;
+        scRayLine.visible = show && sp.alt > 0.03;
+        scArcLine.visible = sp.alt > 0.03;
+        scShadowDot.visible = sp.alt > 0.03;
         curveLine.visible = show;
 
         if (sp.alt > 0.03) {
+          // Flat gnomon shadow
           const Lraw = hVis / Math.tan(sp.alt);
-          const Lclamped = Math.min(3.85, Lraw);
+          const Lclamped = Math.min(3.3, Lraw);
           const shAz = sp.az + Math.PI;
-          const tx = Math.sin(shAz) * Lclamped;
-          const tz = -Math.cos(shAz) * Lclamped;
+          const dx = Math.sin(shAz) * Lclamped;
+          const dz = -Math.cos(shAz) * Lclamped;
           shadowMesh.visible = true;
           shadowMesh.scale.set(1, 1, Lclamped);
-          shadowMesh.position.set(tx * 0.5, 0.02, tz * 0.5);
-          shadowMesh.rotation.y = Math.atan2(tx, tz);
+          shadowMesh.position.set(gX + dx * 0.5, 0.02, gZ + dz * 0.5);
+          shadowMesh.rotation.y = Math.atan2(dx, dz);
           shadowTipDot.visible = true;
-          shadowTipDot.position.set(tx, 0.06, tz);
-          setLine(rayLine, new THREE.Vector3(sx, sy, sz), new THREE.Vector3(tx, 0.04, tz));
+          shadowTipDot.position.set(gX + dx, 0.06, gZ + dz);
+          setLine(rayLine, new THREE.Vector3(sx, sy, sz), new THREE.Vector3(gX + dx, 0.04, gZ + dz));
+
+          // Scaphe shadow spot on inner wall: opposite sun vector * scR
+          const hx = -ux * (scR - 0.03);
+          const hy = -uy * (scR - 0.03);
+          const hz = -uz * (scR - 0.03);
+          scShadowDot.position.set(hx, hy, hz);
+          setLine(
+            scRayLine,
+            new THREE.Vector3(scCenter.x + ux * 3.8, scCenter.y + uy * 3.8, scCenter.z + uz * 3.8),
+            new THREE.Vector3(scCenter.x + hx, scCenter.y + hy, scCenter.z + hz)
+          );
+
+          // Linear zenith arc along inner bowl wall from bottom (0, -scR, 0) to (hx, hy, hz)
+          const zAng = Math.PI * 0.5 - sp.alt;
+          const apos = scArcGeo.attributes.position;
+          const shSin = Math.sin(shAz), shCos = -Math.cos(shAz);
+          const rArc = scR - 0.04;
+          for (let i = 0; i <= 28; i++) {
+            const a = (i / 28) * zAng; // 0 at bottom (zenith) -> zAng at shadow spot
+            apos.setXYZ(i, Math.sin(a) * shSin * rArc, -Math.cos(a) * rArc, Math.sin(a) * shCos * rArc);
+          }
+          apos.needsUpdate = true;
         } else {
           shadowMesh.visible = false;
           shadowTipDot.visible = false;
         }
 
-        // Update diurnal shadow hyperbola curve
+        // Diurnal shadow hyperbola on flat plinth
         const pos = curveGeo.attributes.position;
-        let lastX = 0, lastZ = 0;
+        let lastX = gX, lastZ = gZ;
         for (let i = 0; i < 64; i++) {
           const t = -5.6 + (i / 63) * 11.2;
           const p = solarPos(lat, dec, t);
           if (p.alt > 0.1) {
-            const l = Math.min(3.9, hVis / Math.tan(p.alt));
+            const l = Math.min(3.3, hVis / Math.tan(p.alt));
             const sa = p.az + Math.PI;
-            lastX = Math.sin(sa) * l;
-            lastZ = -Math.cos(sa) * l;
+            lastX = gX + Math.sin(sa) * l;
+            lastZ = gZ - Math.cos(sa) * l;
           }
           pos.setXYZ(i, lastX, 0.035, lastZ);
         }
         pos.needsUpdate = true;
+
+        // Update 3rd-person Space View PiP overlay
+        const pipKey = lat + '|' + dec + '|' + hr;
+        if (spaceCtx && window.AstroDrawGnomonSpaceInset && pipKey !== lastPipKey) {
+          lastPipKey = pipKey;
+          spaceCtx.clearRect(0, 0, 210, 132);
+          window.AstroDrawGnomonSpaceInset(spaceCtx, 0, 0, 210, 132, lat, dec, hr, sp.alt * 180 / Math.PI, true);
+        }
       }
     };
   });
